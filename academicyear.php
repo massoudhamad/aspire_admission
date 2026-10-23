@@ -150,11 +150,23 @@ else
 <div class="col-md-6">
 <div class="modal-body">
 <div class="form-group">
-<?php $year=date('Y');
-      $nextYear=date('Y')+1;
+<?php
+      // Offer the current year and the next few, skipping ones already registered
+      $existingYears=array();
+      $registered=$db->getRows('academicyears',array('order_by'=>'academicYear ASC'));
+      if(!empty($registered))
+        foreach($registered as $r)
+          $existingYears[]=$r['academicYear'];
+      $startYear=date('Y');
 ?>
 <label for="academicYear">Academic Year</label>
-<input type="text" id="academicYear" name="academicYear" value="<?php echo $year;?>/<?php echo $nextYear;?>" class="form-control" readonly />
+<select id="academicYear" name="academicYear" class="form-control" required>
+<?php for($y=$startYear;$y<=$startYear+3;$y++){
+        $option=$y.'/'.($y+1);
+        if(in_array($option,$existingYears)) continue; ?>
+<option value="<?php echo $option;?>"><?php echo $option;?></option>
+<?php } ?>
+</select>
 </div><span class="help-block" id="error"></span>
 
 <div class="form-group">
