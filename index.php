@@ -160,7 +160,7 @@ if (isset($_POST["doLogin"]) == "Sign In") {
 
             // Patterns
             var INDEX_RE = /^[A-Za-z][0-9]{4}\/[0-9]{4}\/[0-9]{4}$/;     // e.g. S1291/0020/2020
-            var PHONE_RE = /^(\+?255|0)?7\d{8}$/;                       // TZ mobile, 9 or 10 digits
+            var PHONE_RE = /^(\+?255|0)?[67]\d{8}$/;                    // TZ mobile (06x/07x), 9 or 10 digits
             var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
             function attachError($input, msg) {
