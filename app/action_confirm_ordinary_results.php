@@ -31,7 +31,7 @@ try {
                     "indexNumber" => $examNumber,
                     "examinationAuthority" => $exam_body,
                     "division"=>$_POST['division'],
-                    "points"=>$_POST['points'],
+                    "points"=>(int)$_POST['points'],
                     "examinationLevel" => $examinationlevel,
                     "award" => $award,
                     "gradeType" => 'Points',
@@ -39,9 +39,17 @@ try {
                     "levelStatus" => 1,//First Sit
                     "resultStatus" => 1//Verified or not Verified
                 );
-                $condition = array('applicantID' => $applicantID);
-                $insert = $db->update($tblName, $userData, $condition);
-                $applicantResultID = $db->getData('applicantresults', 'applicantResultID', 'applicantID', $applicantID);
+                // PG registrations never create the Ordinary results row, so an
+                // update alone saves nothing; insert the row when it is missing.
+                $existing = $db->getRows($tblName, array('where' => array('applicantID' => $applicantID, 'examinationLevel' => $examinationlevel), 'order_by' => 'applicantResultID ASC'));
+                if (!empty($existing)) {
+                    $applicantResultID = $existing[0]['applicantResultID'];
+                    $db->update($tblName, $userData, array('applicantResultID' => $applicantResultID));
+                } else {
+                    $userData['applicantID'] = $applicantID;
+                    $userData['schoolName'] = $schoolName; // insert binds values, no escaping needed
+                    $applicantResultID = $db->insert($tblName, $userData);
+                }
                 $points = 0;
             foreach($_POST["subjectCode"] as $code => $subjectCode) {
                 foreach ($_POST["gradeCode"] as $grade => $gradeCode) {
