@@ -6,6 +6,8 @@ if ($_REQUEST['action'] == "getPDF") {
     include '../DB.php';
     $db = new DBHelper();
     require('fpdf.php');
+    require_once __DIR__ . '/lsz_letter_helpers.php';
+    $tpl = $db->getLetterTemplate('vakil');
     $applicantID = $_REQUEST['applicantID'];
     $today = date('d-M-Y');
 
@@ -56,7 +58,7 @@ if ($_REQUEST['action'] == "getPDF") {
     }
     class PDF extends FPDF
     {
-        function Banner($organizationName, $image)
+        function Banner($organizationName, $image, $phone = '+255 659 744557')
         {
             // Tenant letterhead: if a pre-rendered full-width banner exists,
             // use it; otherwise build the official 3-column LSZ letterhead.
@@ -92,7 +94,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $lines = [
                 "P.O. Box 1418",
                 "Zanzibar - Tanzania",
-                "Mobile: +255 659 744557",
+                "Mobile: " . $phone,
                 "Website: www.lsz.ac.tz",
                 "Email: info@lsz.ac.tz",
                 "7 A. A. Karume Road",
@@ -111,7 +113,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $lines_sw = [
                 "S.L.P 1418",
                 "Zanzibar - Tanzania",
-                "Simu: +255 659 744557",
+                "Simu: " . $phone,
                 "Tovuti: www.lsz.ac.tz",
                 "Barua pepe: info@lsz.ac.tz",
                 "7 Barabara ya A. A. Karume",
@@ -275,7 +277,7 @@ if ($_REQUEST['action'] == "getPDF") {
                 $studyLevelID='';
             }*/
 
-            $pdf->Banner($organizationName, $organizationBanner);
+            $pdf->Banner($organizationName, $organizationBanner, $tpl['phone']);
             // Move cursor below the letterhead block (image OR text-built banner).
             $pdf->SetY(56);
             $pdf->setFont('Arial', 'B', 12);
@@ -309,7 +311,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->setFont('Arial', 'B', 12);
             $appYear = explode("/", $applicationYear);
             $pdf->Cell(6);
-            $pdf->Cell(170, 6, "SUBJECT: ADMISSION FOR THE JULY INTAKE " . $appYear[0], 0, 0, 'C');
+            $pdf->Cell(170, 6, "SUBJECT: ADMISSION FOR THE " . strtoupper($tpl['intakeMonth']) . " INTAKE " . $tpl['programYear'], 0, 0, 'C');
             $pdf->Line(44, 86, 158, 86);
 
             // Faded LSZ crest watermark, aspect-preserving size, centred on the body.
@@ -324,12 +326,12 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->setFont('Arial', '', 11);
             //pdf content
             $pdf->Cell(6);
-            $pdf->MultiCell(0, 6, "On behalf of the management of the Law School of Zanzibar, I am pleased to inform you that you have been offered a place at the Law School of Zanzibar for the July Intake program, " . $appYear[0] . ", for a legal practical course leading to the award of Certificate of Competence to qualify as a Vakil.");
+            $pdf->MultiCell(0, 6, "On behalf of the management of the Law School of Zanzibar, I am pleased to inform you that you have been offered a place at the Law School of Zanzibar for the " . ucfirst(strtolower($tpl['intakeMonth'])) . " Intake program, " . $tpl['programYear'] . ", for a legal practical course leading to the award of Certificate of Competence to qualify as a Vakil.");
 
             $pdf->Ln(4);
 
             $pdf->Cell(6);
-            $pdf->MultiCell(0, 6, "You are required to register with the Law School of Zanzibar within two weeks from the opening of the School on 20th July, 2026. Failure to register within the specified time will lead to cancellation of a place.");
+            $pdf->MultiCell(0, 6, "You are required to register with the Law School of Zanzibar within two weeks from the opening of the School on " . lszLetterDate($tpl['openingDate']) . ". Failure to register within the specified time will lead to cancellation of a place.");
 
 
             $pdf->Ln(4);
@@ -350,13 +352,6 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->Cell(6);
             $pdf->MultiCell(0, 6, "Congratulations and we are looking forward to see you at the School.");
 
-            $pdf->Ln(4);
-            $pdf->Cell(6);
-            $pdf->MultiCell(0, 6, "NOTE. 1.The duty of the Law School of Zanzibar is to train and award the Post Graduate Diploma in Legal Practice. Other procedures related to admission in the Bar is done by other judicial authorities.");
-
-            $pdf->Ln(4);
-            $pdf->Cell(6);
-            $pdf->MultiCell(0, 6, "2. Apart from the fee structure herein attached, you will have to bear some other costs related to living and accommodation.");
 
             $pdf->Ln(4);
             $pdf->Cell(6);
@@ -421,59 +416,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->Cell(85, 5, "ZANZIBAR.", 0, 1, 'L');
             //$pdf->Image('images/stamp.png',45,145,25,25);
 
-            $pdf->AliasNbPages();
-            $pdf->AddPage();
-
-            $pdf->Cell(180, 6, "TUITION FEE STRUCTURE", 0, 0, 'C');
-            $pdf->setFont('Arial', '', 11);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(a)Application Fee", 1);
-            $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(b)Registration Fee", 1);
-            $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(c)Tuition Fee", 1);
-            $pdf->Cell(90, 6, "500,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(d)Examination Fee", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            // $pdf->Ln(6);
-            // $pdf->Cell(6);
-            // $pdf->Cell(90, 6, "(e)Field (Attachment) Supervision Fee", 1);
-            // $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(e)Library and Internet Service Fee", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            // $pdf->Ln(6);
-            // $pdf->Cell(6);
-            // $pdf->Cell(90, 6, "(g)Institutional Stationery and Photocopy Services", 1);
-            // $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(f)Caution Money (deposit)", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(g)Identity Card", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(h)Students organization Fee", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            // $pdf->Ln(6);
-            // $pdf->Cell(6);
-            // $pdf->Cell(90, 6, "(k)Graduation Fee", 1);
-            // $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "Total", 1);
-            $pdf->Cell(90, 6, "670,000.00/=", 1);
+            lszLetterFeePage($pdf, $db, $tpl);
 
 
             //$pdf->Output();

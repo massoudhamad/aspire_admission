@@ -4444,6 +4444,101 @@ where
     //tcu
     //getprogrammeswithadmitted
 
+    //LSZ admission letter content (Certified Legal Professional / Vakil)
+    public function getLetterTemplateDefaults($letterType)
+    {
+        $defaults = array(
+            'certified' => array(
+                'letterType' => 'certified',
+                'letterName' => 'Certified Legal Professional (Advocate)',
+                'intakeMonth' => 'January',
+                'programYear' => '2027/2028',
+                'openingDate' => '2027-01-18',
+                'phone' => '+255 659 744557',
+                'feeHeading' => "FEE FOR LOCAL STUDENTS\nCERTIFICATE OF LEGAL PROFESSIONAL",
+                'fees' => "Application Fee | 20,000.00\nRegistration Fee | 20,000.00\nTuition Fee | 1,300,000.00\nExamination Fee | 50,000.00\nField (Attachment) Supervision Fee | 50,000.00\nLibrary and Internet Service Fee | 50,000.00\nInstitutional Stationery and Photocopy Services | 50,000.00\nCaution Money (deposit) | 10,000.00\nIdentity Card | 10,000.00\nStudent's organization Fee | 10,000.00\nGraduation Fee | 20,000.00",
+            ),
+            'vakil' => array(
+                'letterType' => 'vakil',
+                'letterName' => 'Vakil',
+                'intakeMonth' => 'January',
+                'programYear' => '2027',
+                'openingDate' => '2027-01-18',
+                'phone' => '+255 776 041415',
+                'feeHeading' => "TUITION FEE STRUCTURE\nCERTIFICATE OF VAKIL",
+                'fees' => "Application Fee | 20,000.00\nRegistration Fee | 20,000.00\nTuition Fee | 500,000.00\nExamination Fee | 50,000.00\nLibrary and Internet Service Fee | 50,000.00\nCaution Money (deposit) | 10,000.00\nIdentity Card | 10,000.00\nStudent's organization Fee | 10,000.00",
+            ),
+        );
+        return isset($defaults[$letterType]) ? $defaults[$letterType] : null;
+    }
+
+    // Creates the table and seeds both letters on first use, so a deploy
+    // needs no manual SQL.
+    private function ensureLetterTemplateTable()
+    {
+        $this->conn->exec("CREATE TABLE IF NOT EXISTS letter_template_setting (
+            letterType varchar(30) NOT NULL PRIMARY KEY,
+            letterName varchar(100) DEFAULT NULL,
+            intakeMonth varchar(30) DEFAULT NULL,
+            programYear varchar(30) DEFAULT NULL,
+            openingDate date DEFAULT NULL,
+            phone varchar(50) DEFAULT NULL,
+            feeHeading text,
+            fees text,
+            createdDate datetime DEFAULT NULL,
+            modifiedDate datetime DEFAULT NULL,
+            createdBy int(11) DEFAULT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=latin1");
+        foreach (array('certified', 'vakil') as $type) {
+            $query = $this->conn->prepare("SELECT COUNT(*) FROM letter_template_setting WHERE letterType=:t");
+            $query->execute(array(':t' => $type));
+            if ($query->fetchColumn() == 0) {
+                $this->insert('letter_template_setting', $this->getLetterTemplateDefaults($type));
+            }
+        }
+    }
+
+    public function getLetterTemplate($letterType)
+    {
+        try {
+            $this->ensureLetterTemplateTable();
+            $query = $this->conn->prepare("SELECT * FROM letter_template_setting WHERE letterType=:t");
+            $query->execute(array(':t' => $letterType));
+            $row = $query->fetch(PDO::FETCH_ASSOC);
+            if (!empty($row)) {
+                return $row;
+            }
+        } catch (PDOException $ex) {
+            // fall back to the built-in content so letters still print
+        }
+        return $this->getLetterTemplateDefaults($letterType);
+    }
+
+    public function saveLetterTemplate($letterType, $data)
+    {
+        $this->ensureLetterTemplateTable();
+        $data['modifiedDate'] = date("Y-m-d H:i:s");
+        $sets = array();
+        foreach ($data as $key => $val) {
+            $sets[] = $key . "=:" . $key;
+        }
+        $query = $this->conn->prepare("UPDATE letter_template_setting SET " . implode(',', $sets) . " WHERE letterType=:letterType");
+        $data['letterType'] = $letterType;
+        return $query->execute($data);
+    }
+
+    // "Label | Amount" per line -> array of array(label, amount); amounts keep the admin's formatting.
+    public function parseLetterFees($feesText)
+    {
+        $rows = array();
+        foreach (preg_split('/\r\n|\r|\n/', (string)$feesText) as $line) {
+            if (trim($line) === '') continue;
+            $parts = explode('|', $line, 2);
+            $rows[] = array(trim($parts[0]), isset($parts[1]) ? trim($parts[1]) : '');
+        }
+        return $rows;
+    }
+
 
     //end of DBHelper Class
 }

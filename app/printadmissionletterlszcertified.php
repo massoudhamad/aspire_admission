@@ -6,6 +6,8 @@ if ($_REQUEST['action'] == "getPDF") {
     include '../DB.php';
     $db = new DBHelper();
     require('fpdf.php');
+    require_once __DIR__ . '/lsz_letter_helpers.php';
+    $tpl = $db->getLetterTemplate('certified');
     $applicantID = $_REQUEST['applicantID'];
     $today = date('d-M-Y');
 
@@ -59,7 +61,7 @@ if ($_REQUEST['action'] == "getPDF") {
     }
     class PDF extends FPDF
     {
-        function Banner($organizationName, $image)
+        function Banner($organizationName, $image, $phone = '+255 659 744557')
         {
             // Tenant letterhead: if a pre-rendered full-width banner exists
             // (e.g. /app/images/letterhead.png), use it. Otherwise build the
@@ -99,7 +101,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $lines = [
                 "P.O. Box 1418",
                 "Zanzibar - Tanzania",
-                "Mobile: +255 659 744557",
+                "Mobile: " . $phone,
                 "Website: www.lsz.ac.tz",
                 "Email: info@lsz.ac.tz",
                 "7 A. A. Karume Road",
@@ -119,7 +121,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $lines_sw = [
                 "S.L.P 1418",
                 "Zanzibar - Tanzania",
-                "Simu: +255 659 744557",
+                "Simu: " . $phone,
                 "Tovuti: www.lsz.ac.tz",
                 "Barua pepe: info@lsz.ac.tz",
                 "7 Barabara ya A. A. Karume",
@@ -284,7 +286,7 @@ if ($_REQUEST['action'] == "getPDF") {
                 $studyLevelID='';
             }*/
 
-            $pdf->Banner($organizationName, $organizationBanner);
+            $pdf->Banner($organizationName, $organizationBanner, $tpl['phone']);
             // Move cursor below the letterhead block (banner image OR text-banner).
             $pdf->SetY(56);
             $pdf->setFont('Arial', 'B', 11);
@@ -310,7 +312,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->setFont('Arial', 'B', 11);
             $appYear = explode("/", $applicationYear);
             $pdf->Cell(6);
-            $pdf->Cell(180, 5, "SUBJECT: ADMISSION FOR THE JULY INTAKE " . $applicationYear, 0, 1, 'C');
+            $pdf->Cell(180, 5, "SUBJECT: ADMISSION FOR THE " . strtoupper($tpl['intakeMonth']) . " INTAKE " . $tpl['programYear'], 0, 1, 'C');
             $pdf->Cell(6);
             $pdf->Cell(180, 0, '', 'T', 1, 'C');
 
@@ -326,11 +328,11 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->Ln(3);
             $pdf->setFont('Arial', '', 10);
             $pdf->Cell(6);
-            $pdf->MultiCell(0, 5, "On behalf of the Management of the Law School of Zanzibar, I am pleased to inform you that you have been offered a place at the Law School of Zanzibar for one year program, " . $applicationYear . ", for a legal practical course leading to the award of a Post Graduate Certificate of Competence to qualify as an advocate.");
+            $pdf->MultiCell(0, 5, "On behalf of the Management of the Law School of Zanzibar, I am pleased to inform you that you have been offered a place at the Law School of Zanzibar for one year program, " . $tpl['programYear'] . ", for a legal practical course leading to the award of a Post Graduate Certificate of Competence to qualify as an advocate.");
             $pdf->Ln(2);
 
             $pdf->Cell(6);
-            $pdf->MultiCell(0, 5, "You are required to register with the Law School of Zanzibar within two weeks from the opening of the school on 20th July, 2026. Failure to register within the specified time will lead to cancellation of a place.");
+            $pdf->MultiCell(0, 5, "You are required to register with the Law School of Zanzibar within two weeks from the opening of the school on " . lszLetterDate($tpl['openingDate']) . ". Failure to register within the specified time will lead to cancellation of a place.");
             $pdf->Ln(2);
 
             $pdf->Cell(6);
@@ -385,59 +387,7 @@ if ($_REQUEST['action'] == "getPDF") {
             $pdf->Cell(6);
             $pdf->Cell(85, 5, "ZANZIBAR.", 0, 1, 'L');
 
-            $pdf->AliasNbPages();
-            $pdf->AddPage();
-
-            $pdf->Cell(180, 6, "TUITION FEE STRUCTURE", 0, 0, 'C');
-            $pdf->setFont('Arial', '', 11);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(a)Application Fee", 1);
-            $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(b)Registration Fee", 1);
-            $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(c)Tuition Fee", 1);
-            $pdf->Cell(90, 6, "1,300,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(d)Examination Fee", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(e)Field (Attachment) Supervision Fee", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(f)Library and Internet Service Fee", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(g)Institutional Stationery and Photocopy Services", 1);
-            $pdf->Cell(90, 6, "50,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(h)Caution Money (deposit)", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(i)Identity Card", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(j)Students organization Fee", 1);
-            $pdf->Cell(90, 6, "10,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "(k)Graduation Fee", 1);
-            $pdf->Cell(90, 6, "20,000.00", 1);
-            $pdf->Ln(6);
-            $pdf->Cell(6);
-            $pdf->Cell(90, 6, "Total", 1);
-            $pdf->Cell(90, 6, "1,590,000.00/=", 1);
+            lszLetterFeePage($pdf, $db, $tpl);
 
 
             //$pdf->Output();

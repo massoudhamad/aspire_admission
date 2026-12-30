@@ -37,6 +37,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <li><a href="index3.php?sp=admission_round">Admission Rounds</a></li>
                 <li><a href="index3.php?sp=application_level">Application Levels</a></li>
                 <li><a href="index3.php?sp=admission_letter_setting">Admission Letter Setting</a></li>
+                <li><a href="index3.php?sp=letter_template_setting">Admission Letter Content</a></li>
                 <li><a href="index3.php?sp=programme_batch">Programme Batch</a></li>
                 <li><a href="index3.php?sp=document_upload">Documents Uploads</a></li>
             <?php

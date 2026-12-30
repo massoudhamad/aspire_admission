@@ -242,6 +242,9 @@ case 'zalongwareport':
     case 'admission_letter_setting':
         include('admission_letter_setting.php');
         break;
+    case 'letter_template_setting':
+        include('letter_template_setting.php');
+        break;
       //Admission Information
       case 'approve':
       include('approveapplicants.php');
